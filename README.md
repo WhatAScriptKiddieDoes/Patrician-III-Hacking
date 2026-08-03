@@ -2,15 +2,15 @@
 
 I wanted to learn some reverse engineering, game hacking and Rust at the same time. This is the result of a few evenings trying to build some cheats for the game Patrician III.
 
-> **Disclaimer:** This tool directly modifies the game's process memory: use it only in single-player, entirely at your own risk, as it may corrupt your save games. This project was entirely made for educational purpose-only and it should never be used to distrupt other people's game.
+> **Disclaimer:** This tool directly modifies the game's process memory: use it only in single-player, entirely at your own risk, as it may corrupt your save games. This project was entirely made for educational purpose-only and it should never be used to disrupt other people's game.
 
-Also notice that, since Patrician III does not come with any anti-cheat protection, just attaching CheatEngine to the process and changing the current player's balance is far more effective that anything this cheat may provide. The interesting part is the learning process ;)
+Also notice that, since Patrician III does not come with any anti-cheat protection, just attaching CheatEngine to the process and changing the current player's balance is far more effective that anything this cheat may provide. The interesting part is the learning process :)
 
-The cheats provide the ability to:
+This cheat provide the ability to:
 - Read and modify the amount of goods for any city.
-- List all the boats in the game and teletransport them.
-- Invoke the functions that buys and sells goods from a boat to a city.
-- And the best one: tell a boat to automatically perform the best possible trade by teletransporting between cities in a loop. This effectively makes a single boat extract all the possible profit that can be made by trading between every city.
+- List all the boats in the game and tele-transport them.
+- Invoke the functions that buy and sell goods from a boat to a city.
+- And the best one: tell a boat to automatically perform the best possible trade by tele-transporting between cities in a loop. This effectively makes a single boat extract all the possible profit that can be made by trading between every city.
 
 
 ## Usage
@@ -67,7 +67,7 @@ Note that other functions within the switch statement do not necessarily handle 
 By reversing these two functions the following information can be extracted:
 
 ### Goods multiplier
-The stocks value are handled internally as a quantity that is either a 200x or 2000x the displayed value. This is likely required to have different goods have a different size on the boats. The value at `DAT_00680dc4` contains the pointer to a structure in memory which specifies what is the multiplier for each stock. The game logic is something like this:
+The stocks value are handled internally as a quantity that is either a 200x or 2000x the displayed value. This is likely required to make different goods have different size on the boats. The value at `DAT_00680dc4` contains the pointer to a structure in memory which specifies what is the multiplier for each stock. The game logic is something like this:
 
 ```c
 if ((*DAT_00680dc4)[goods_id] == 0) {
@@ -80,7 +80,7 @@ if ((*DAT_00680dc4)[goods_id] == 0) {
 ### Stocks in a city
 `DAT_00811128` likely contains the maximum number of currently available cities.
 
-The number of stocks in a city is specified in an internal array structure for which `DAT_00811180` holds the base address each item in the array has a stride of 0x9f8. The stock values array starts at offset 0x4 for each city. The game access the city stock values with the following computation:
+The number of stocks in a city is specified in an internal array structure for which `DAT_00811180` holds the base address and each item in the array has a stride of 0x9f8. The stock values array starts at offset 0x4 for each city. The game access the city stock values with the following computation:
 
 `*DAT_00811180 + (0x9f8 * city_id) + 4 + (4 * goods_id)`
 
@@ -106,10 +106,7 @@ The price computation involves some limit parameters array that are located in t
 
 By reading into these function it was also discovered that the offset `*DAT_00811180 + (0x9f8 * city_id) + 0x76c` should hold the value 0x100. This is probably a flag of some kind.
 
-Instead of reversing each of these function the Rust cheat allocates a small stub in the target process which invokes the these functions passing the appropriate parameters. To get a complete snapshot of all stocks and prices of a city requires around 40 calls, which is not really efficient but it works.
-
-
-
+Instead of reversing each of these function the Rust cheat allocates a small stub in the target process which invokes these functions passing the appropriate parameters. To get a complete snapshot of all stocks and prices of a city requires around 40 calls, which is not really efficient but it works.
 
 ### Boats
 The structure field at +0xa appears to be the boat id.
